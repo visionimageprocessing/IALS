@@ -1,0 +1,11 @@
+# Ablation (Table 3, "Estimator"): L_PROTO + lambda_ID L_ID, without the attribute-swap losses.
+defaults:
+  - psp_prototype_estimation_full
+  - _self_
+
+run_name: proto_id
+
+model:
+  au_encoder: null
+  id_swap_loss_weight: 0.0
+  au_swap_loss_weight: 0.0

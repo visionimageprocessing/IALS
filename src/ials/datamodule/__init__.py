@@ -1,0 +1,2 @@
+from .affectnet_fewshot import AffectNetFewShotDataModule
+from .celeba_wds import CelebAWDSDataModule

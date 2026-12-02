@@ -1,0 +1,7 @@
+# Ablation (Table 3, "W+ interpolation").
+defaults:
+  - affectnet_fewshot_none
+  - _self_
+
+model:
+  policy: latent_interp

@@ -1,0 +1,103 @@
+# Identity prototype estimator of the ACCV 2026 Workshop paper (Sec. 3.2):
+#   L = L_PROTO + lambda_ID L_ID + lambda_ID-S L_ID-S + lambda_AU-S L_AU-S
+# See ials/lightning_module/attribute_swap_prototype_estimation.py for the loss definitions.
+#
+# The paper's run: 2 GPUs (DDP) x batch 16 = 32, 24 epochs; the checkpoint used downstream
+# is the best epoch by valid/loss.
+#   uv run python main.py --config-name psp_prototype_estimation_full 'trainer.logger=[wandb]'
+project_name: psp_prototype_estimation
+run_name: full
+mode: [train, test]
+ckpt_path:
+seed: 42
+
+datamodule:
+  _target_: ials.datamodule.CelebAWDSDataModule
+  cfg:
+    # scripts/dataset/build_celeba_webdataset.py
+    path: ./data/celeba/webdataset_ffhq
+    batch_size: 16  # per GPU
+    num_workers: 8
+    num_train_samples: 160859
+    # makes the WebDataset shuffle follow the run's seed
+    seed: ${seed}
+    train:
+      transforms:
+        - _target_: torchvision.transforms.Compose
+          transforms:
+            - _target_: torchvision.transforms.RandomHorizontalFlip
+            - _target_: torchvision.transforms.Normalize
+              mean: [0.5, 0.5, 0.5]
+              std: [0.5, 0.5, 0.5]
+    valid:
+      transforms:
+        - _target_: torchvision.transforms.Normalize
+          mean: [0.5, 0.5, 0.5]
+          std: [0.5, 0.5, 0.5]
+
+backbone:
+  psp:
+    model:
+      _target_: ials.backbone.psp.psp_encoders.pSpEncoder
+      model_path: ./models/psp_ffhq_encode.pt
+      arch: wp
+  fr:
+    model:
+      _target_: ials.backbone.iresnet_adaface.build_model
+      arch: ir_101
+      # CVLface repackaging of AdaFace IR101 WebFace12M, which takes RGB input like the
+      # rest of this pipeline. The original adaface_ir101_webface12m.ckpt expects BGR.
+      model_path: ./models/adaface/cvlface_adaface_ir101_webface12m.safetensors
+      input_size: 112
+
+model:
+  _target_: ials.lightning_module.attribute_swap_prototype_estimation.AttributeSwapPrototypeEstimation
+  psp_network: ${backbone.psp}
+  fr_network: ${backbone.fr}
+  # scripts/dataset/compute_celeba_identity_prototypes.py
+  identity_prototypes_path: ./models/celeba_ffhq_identity_centroids_psp_train.safetensors
+  identity_prototypes_valid_path: ./models/celeba_ffhq_identity_centroids_psp_valid.safetensors
+  decoder_ckpt_path: ./models/psp_ffhq_encode.pt
+  # scripts/dataset/compute_celeba_adaface_prototypes.py
+  adaface_prototypes_path: ./models/celeba_adaface_prototypes_train.safetensors
+  adaface_prototypes_valid_path: ./models/celeba_adaface_prototypes_valid.safetensors
+  au_encoder:
+    _target_: ials.backbone.au_encoder.AUEncoder
+    weights_path: ./models/au/face_multitask_v28.safetensors
+  id_loss_weight: 0.01
+  id_swap_loss_weight: 0.01
+  au_swap_loss_weight: 1.0
+  adaface_m: 0.4
+  adaface_s: 64.0
+  optimizer:
+    _target_: torch.optim.AdamW
+    lr: 1e-4
+    weight_decay: 1e-5
+  lr_scheduler:
+    _target_: torch.optim.lr_scheduler.MultiStepLR
+    milestones: [10, 18, 22]
+    gamma: 0.1
+
+trainer:
+  logger: [csv]
+  strategy: ddp
+  callbacks:
+    - _target_: lightning.pytorch.callbacks.ModelCheckpoint
+      monitor: valid/loss
+      filename: 'best-epoch{epoch:02d}'
+      auto_insert_metric_name: false
+      mode: min
+      save_top_k: 1
+      save_last: true
+    - _target_: lightning.pytorch.callbacks.LearningRateMonitor
+      logging_interval: epoch
+  max_epochs: 24
+  log_every_n_steps: 10
+  float32_matmul_precision: medium
+  precision: 32-true
+  # The backward passes through G, the FR crop and the AU encoder include ops without a
+  # deterministic CUDA implementation (e.g. antialiased bilinear resize), which main.py's
+  # default deterministic=True turns into errors.
+  deterministic: warn
+  # WebDataset is sharded by the datamodule itself
+  use_distributed_sampler: false

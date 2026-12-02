@@ -1,0 +1,6 @@
+defaults:
+  - affectnet_fewshot_none
+  - _self_
+
+model:
+  policy: cutmix

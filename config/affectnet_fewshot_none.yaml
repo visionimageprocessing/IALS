@@ -1,0 +1,59 @@
+# Few-shot AffectNet-7 of the ACCV 2026 Workshop paper (Tables 1 and 3): K labeled images
+# per class, AdaFace IR50 + linear head fine-tuned end-to-end, AdamW lr 1e-4 for 30
+# epochs, and the max validation accuracy over epochs (valid/best_accuracy). One run per
+# split; the paper averages split_seed 0-4 at K = 10, 25, 50, 100:
+#   uv run python main.py --config-name affectnet_fewshot_ials datamodule.shots=10 datamodule.split_seed=0
+# See ials/lightning_module/fer_fewshot.py for what each policy does.
+#
+# This file is the no-augmentation baseline; the other affectnet_fewshot_* configs only
+# change model.policy (and, for the ablations, model.fixed_alpha).
+project_name: affectnet_fewshot
+run_name: ${model.policy}-${datamodule.shots}shot-s${datamodule.split_seed}
+mode: [train]
+ckpt_path:
+# the training RNG seed is the split seed
+seed: ${datamodule.split_seed}
+
+datamodule:
+  _target_: ials.datamodule.AffectNetFewShotDataModule
+  # scripts/dataset/build_affectnet_splits.py
+  path: ./data/affectnet
+  shots: 10
+  split_seed: 0
+  val_dir: val_ffhq
+  num_classes: 7
+  val_batch_size: 64
+
+model:
+  _target_: ials.lightning_module.fer_fewshot.FERFewShot
+  policy: none
+  num_classes: 7
+  batch_size: 8
+  backbone:
+    model:
+      _target_: ials.backbone.iresnet_adaface.build_model
+      arch: ir_50
+      # CVLface repackaging of AdaFace IR50 WebFace4M, which takes RGB input like the rest
+      # of this pipeline (adaface_ir50_webface4m.ckpt expects BGR)
+      model_path: ./models/adaface/cvlface_adaface_ir50_webface4m.safetensors
+      input_size: 112
+    feature_size: 512
+  optimizer:
+    _target_: torch.optim.AdamW
+    lr: 1.0e-4
+    weight_decay: 0.01
+  psp_encoder_path: ./models/psp_ffhq_encode.pt
+  decoder_ckpt_path: ./models/psp_ffhq_encode.pt
+  # trained with config/psp_prototype_estimation_full.yaml (best epoch by valid/loss)
+  identity_prototype_ckpt_path: ./models/identity_prototype_estimator.safetensors
+  fixed_alpha: null
+
+trainer:
+  logger: [csv]
+  callbacks: []
+  enable_checkpointing: false
+  max_epochs: 30
+  num_sanity_val_steps: 0
+  log_every_n_steps: 1
+  precision: 32-true
+  float32_matmul_precision: highest

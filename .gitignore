@@ -1,0 +1,22 @@
+# python generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# venv
+.venv
+
+models
+output
+outputs
+logs
+data
+datasets
+.worktrees/
+
+local/
+.vscode/
+CLAUDE.local.md

@@ -1,0 +1,11 @@
+# Ablation (Table 3, "no interpolation, alpha fixed to 0"): the anchor wears the residual of
+# x_i alone.
+defaults:
+  - affectnet_fewshot_none
+  - _self_
+
+run_name: ials_alpha0-${datamodule.shots}shot-s${datamodule.split_seed}
+
+model:
+  policy: ials
+  fixed_alpha: 0.0
