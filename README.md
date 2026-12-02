@@ -5,7 +5,13 @@ Official code for **"Identity-Anchored Latent Synthesis for Few-Shot Facial Attr
 
 Ken Yoshizoe, Masayuki Tanaka
 
-<!-- TODO: paper link, project page -->
+[Project Page](https://www.vip.sc.eng.isct.ac.jp/proj/ffe/) | [Weights (Hugging Face)](https://huggingface.co/visionimageprocessing/IALS)
+<!-- TODO: paper link -->
+
+![IALS overview](assets/overview.jpg)
+
+IALS synthesizes training images by recomposing latents: the identity prototype of an anchor image is combined with
+the attribute residuals of two images that share a label, and the result is decoded with StyleGAN2.
 
 ## Setup
 
