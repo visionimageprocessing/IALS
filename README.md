@@ -5,7 +5,7 @@ Official code for **"Identity-Anchored Latent Synthesis for Few-Shot Facial Attr
 
 Ken Yoshizoe, Masayuki Tanaka
 
-[Paper](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/html/Yoshizoe_Identity-Anchored_Latent_Synthesis_for_Few-Shot_Facial_Attribute_Estimation_ACCVW_2026_paper.html) | [PDF](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/papers/Yoshizoe_Identity-Anchored_Latent_Synthesis_for_Few-Shot_Facial_Attribute_Estimation_ACCVW_2026_paper.pdf) | [Supplementary](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/supplemental/Yoshizoe_Identity-Anchored_Latent_Synthesis_ACCVW_2026_supplemental.pdf) | [Project Page](https://www.vip.sc.eng.isct.ac.jp/proj/ffe/) | [Weights (Hugging Face)](https://huggingface.co/visionimageprocessing/IALS)
+[Paper](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/html/Yoshizoe_Identity-Anchored_Latent_Synthesis_for_Few-Shot_Facial_Attribute_Estimation_ACCVW_2026_paper.html) | [Project Page](https://www.vip.sc.eng.isct.ac.jp/proj/ffe/) | [Weights (Hugging Face)](https://huggingface.co/visionimageprocessing/IALS)
 
 ![IALS overview](assets/overview.jpg)
 
