@@ -5,8 +5,7 @@ Official code for **"Identity-Anchored Latent Synthesis for Few-Shot Facial Attr
 
 Ken Yoshizoe, Masayuki Tanaka
 
-[Project Page](https://www.vip.sc.eng.isct.ac.jp/proj/ffe/) | [Weights (Hugging Face)](https://huggingface.co/visionimageprocessing/IALS)
-<!-- TODO: paper link -->
+[Paper](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/html/Yoshizoe_Identity-Anchored_Latent_Synthesis_for_Few-Shot_Facial_Attribute_Estimation_ACCVW_2026_paper.html) | [PDF](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/papers/Yoshizoe_Identity-Anchored_Latent_Synthesis_for_Few-Shot_Facial_Attribute_Estimation_ACCVW_2026_paper.pdf) | [Supplementary](https://openaccess.thecvf.com/content/ACCV2026W/SmallData-CV/supplemental/Yoshizoe_Identity-Anchored_Latent_Synthesis_ACCVW_2026_supplemental.pdf) | [Project Page](https://www.vip.sc.eng.isct.ac.jp/proj/ffe/) | [Weights (Hugging Face)](https://huggingface.co/visionimageprocessing/IALS)
 
 ![IALS overview](assets/overview.jpg)
 
@@ -207,13 +206,13 @@ This code builds on the following projects. We thank their authors for making th
 
 ## Citation
 
-<!-- TODO: venue details (pages, publisher) -->
-
 ```bibtex
-@inproceedings{yoshizoe2026ials,
-  title     = {Identity-Anchored Latent Synthesis for Few-Shot Facial Attribute Estimation},
-  author    = {Ken Yoshizoe and Masayuki Tanaka},
-  booktitle = {ACCV 2026 Workshops},
-  year      = {2026}
+@InProceedings{Yoshizoe_2026_ACCV,
+    author    = {Yoshizoe, Ken and Tanaka, Masayuki},
+    title     = {Identity-Anchored Latent Synthesis for Few-Shot Facial Attribute Estimation},
+    booktitle = {Proceedings of the Asian Conference on Computer Vision (ACCV) Workshops},
+    month     = {December},
+    year      = {2026},
+    pages     = {538-548}
 }
 ```
